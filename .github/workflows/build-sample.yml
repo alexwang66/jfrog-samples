@@ -53,9 +53,15 @@ jobs:
             exit 1
           fi
           if [ -z "${IMAGE_REGISTRY:-}" ]; then
+            IMAGE_REGISTRY="${JFROG_URL#https://}"
+            IMAGE_REGISTRY="${IMAGE_REGISTRY#http://}"
+            IMAGE_REGISTRY="${IMAGE_REGISTRY%/}"
+          fi
+          if [ -z "${IMAGE_REGISTRY:-}" ]; then
             echo "::error::Missing JFROG_REGISTRY_DEMO repository secret."
             exit 1
           fi
+          echo "IMAGE_REGISTRY=${IMAGE_REGISTRY}" >> "$GITHUB_ENV"
 
       - name: Setup Java JDK
         uses: actions/setup-java@v5
