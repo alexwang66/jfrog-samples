@@ -16,55 +16,6 @@ xray-webhook/
 ├── scan-output-v1.0.9.log
 ├── scan-output-v1.1.0.log
 └── scan-output-v1.2.0.log
-
-.github/workflows/
-└── xray-webhook-scan.yml        # GitHub Actions workflow
-```
-
-## GitHub Actions Workflow
-
-The workflow file at `.github/workflows/xray-webhook-scan.yml` automates the entire process.
-
-### Trigger
-
-- **Push** to `xray-webhook/**`, `skills-sample/**`, or the workflow file itself
-- **Manual dispatch** with optional `skill_dir` and `skill_version` inputs
-
-### Required GitHub Secrets
-
-| Secret | Purpose |
-|--------|---------|
-| `JF_URL` | JFrog Platform URL from GitHub secret `JFROG_URL_SOLENG_LATEST` |
-| `JF_ACCESS_TOKEN` | JFrog access token with publish permission |
-| `WEBHOOK_URL` | Webhook.site URL (defaults to `https://webhook.site/2e812807-...`) |
-
-### Workflow steps
-
-| Step | Action | Description |
-|------|--------|-------------|
-| 1 | Checkout + Setup JFrog CLI | `actions/checkout@v4` + `jfrog/setup-jfrog-cli@v4` |
-| 2 | Configure JFrog CLI | `jf config add` using `JF_URL` and `JF_ACCESS_TOKEN` secrets |
-| 3 | Publish + Scan + Query + Webhook | Runs `xray-webhook/run-xray-scan.sh` with env vars |
-| 4 | Upload scan log | `actions/upload-artifact@v4` for scan output retention |
-
-### Manual dispatch
-
-```bash
-# Trigger via GitHub CLI
-gh workflow run xray-webhook-scan.yml \
-  -f skill_dir=skills-sample/env-demo-malicious \
-  -f skill_version=1.3.0
-```
-
-### Environment variables set by the workflow
-
-```yaml
-JF_BIN: jf                          # jf is in PATH after setup-jfrog-cli
-JF_SERVER_ID: skills-registry       # configured by jf config add
-JF_SKILLS_REPO: alex-skills-local   # target repository
-WEBHOOK_URL: $WEBHOOK_URL           # webhook.site endpoint
-WEBHOOK_ENABLED: "true"
-AUTO_DELETE_ON_FAILURE: "true"
 ```
 
 ## Architecture

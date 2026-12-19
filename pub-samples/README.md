@@ -42,8 +42,6 @@ dart pub token add "$PUB_HOSTED_URL" --env-var JF_ACCESS_TOKEN
 flutter pub publish
 ```
 
-The manual GitHub Actions workflow `.github/workflows/flutter-pub-publish.yml` runs the same flow with Flutter 3.50.0.
-
 Environment variables:
 
 - `JFROG_SERVER_ID` (default: `solenglatest`)
