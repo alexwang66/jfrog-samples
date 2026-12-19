@@ -4,6 +4,7 @@
   "description": "NPM project using JFrog CLI",
   "main": "index.js",
   "scripts": {
+    "build": "node --check index.js",
     "start": "node index.js"
   },
   "dependencies": {
