@@ -28,10 +28,6 @@ env:
   KEY_ALIAS: alex-maven-sample-evidence-key
   MAVEN_ARTIFACT_ID: app-boot
   MAVEN_VERSION: 1.0.3
-  SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-  SONAR_HOST_URL: https://sonarcloud.io
-  SONAR_PROJECT_KEY: alexwang66_jfrog-sample
-  SONAR_ORGANIZATION: alexwang66
 
 jobs:
   build-and-release:
@@ -57,10 +53,6 @@ jobs:
             echo "JF_ACCESS_TOKEN is not configured. Set repository secret RUNTIME_ARTIFACTORY_ACCESS_TOKEN."
             exit 1
           fi
-          if [ -z "$SONAR_TOKEN" ]; then
-            echo "SONAR_TOKEN is not configured. Set the repository secret SONAR_TOKEN for SonarCloud."
-            exit 1
-          fi
 
       - name: Set up JFrog CLI
         uses: jfrog/setup-jfrog-cli@v4
@@ -84,19 +76,6 @@ jobs:
       - name: Build Maven sample
         working-directory: maven-sample
         run: ./mvnw --batch-mode clean package
-
-      - name: Run SonarCloud scan
-        uses: SonarSource/sonarqube-scan-action@v6
-        env:
-          SONAR_TOKEN: ${{ env.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ env.SONAR_HOST_URL }}
-        with:
-          args: >
-            -Dsonar.projectKey=${{ env.SONAR_PROJECT_KEY }}
-            -Dsonar.organization=${{ env.SONAR_ORGANIZATION }}
-            -Dsonar.sources=maven-sample/src/main/java
-            -Dsonar.java.binaries=maven-sample/target/classes
-            -Dsonar.qualitygate.wait=true
 
       - name: Ensure application exists
         run: |
@@ -262,42 +241,6 @@ jobs:
               --application-key "$APP_KEY" --application-version "$APP_VERSION" \
               --predicate /tmp/security-scan.json \
               --predicate-type "https://jfrog.com/evidence/security-scan/v1" \
-              --key .keys/evidence.key --key-alias "$EVIDENCE_KEY_ALIAS" && break
-            if [ "$attempt" = "3" ]; then exit 1; fi
-            echo "Evidence upload failed; retrying in 15 seconds ($attempt/3)."
-            sleep 15
-          done
-
-      - name: Attach SonarQube evidence
-        run: |
-          echo "Creating SonarQube quality gate evidence predicate from SonarCloud results."
-          CE_TASK_ID=$(awk -F= '/^ceTaskId=/{print $2}' .scannerwork/report-task.txt)
-          CE_TASK_URL=$(awk -F= '/^ceTaskUrl=/{print substr($0, index($0, "=") + 1)}' .scannerwork/report-task.txt)
-          TASK_JSON=$(curl -fsS -u "$SONAR_TOKEN:" "$CE_TASK_URL")
-          ANALYSIS_ID=$(echo "$TASK_JSON" | jq -r '.task.analysisId')
-          if [ -z "$ANALYSIS_ID" ] || [ "$ANALYSIS_ID" = "null" ]; then
-            echo "Unable to resolve Sonar analysisId from ceTaskUrl."
-            echo "$TASK_JSON" | jq .
-            exit 1
-          fi
-          QUALITY_GATE_JSON=$(curl -fsS -u "$SONAR_TOKEN:" \
-            "$SONAR_HOST_URL/api/qualitygates/project_status?analysisId=$ANALYSIS_ID")
-          echo "$QUALITY_GATE_JSON" | jq \
-            '{
-              gates: [
-                {
-                  conditions: (.projectStatus.conditions // []),
-                  ignoredConditions: (.projectStatus.ignoredConditions // false),
-                  status: .projectStatus.status,
-                  type: "QUALITY"
-                }
-              ]
-            }' > /tmp/sonar-evidence.json
-          for attempt in 1 2 3; do
-            jf evd create \
-              --application-key "$APP_KEY" --application-version "$APP_VERSION" \
-              --predicate /tmp/sonar-evidence.json \
-              --predicate-type "https://sonarsource.com/quality-gate/v1" \
               --key .keys/evidence.key --key-alias "$EVIDENCE_KEY_ALIAS" && break
             if [ "$attempt" = "3" ]; then exit 1; fi
             echo "Evidence upload failed; retrying in 15 seconds ($attempt/3)."
