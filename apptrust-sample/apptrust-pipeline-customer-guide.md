@@ -47,7 +47,7 @@ The workflow is configured through GitHub repository variables and secrets.
 
 | Variable / Secret | Meaning |
 | --- | --- |
-| `JFROG_URL_SOLENG_LATEST` | JFrog Platform URL. For this demo, it points to `https://solenglatest.jfrog.io/`. |
+| `JFROG_URL_SOLENG_LATEST` | GitHub secret for the JFrog Platform URL. |
 | `SOLENG_LATEST_TOKEN` | Access token used by JFrog CLI for AppTrust, Evidence, build-info, Xray, and Docker publishing. |
 | `APPTRUST_PROJECT` | JFrog Project key. Defaults to `alex`. |
 | `APPTRUST_DOCKER_REPO_DEV` | Docker repository used for the DEV artifact. Defaults to `alex-docker-dev-local`. |

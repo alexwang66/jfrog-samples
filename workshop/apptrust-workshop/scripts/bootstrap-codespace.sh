@@ -42,7 +42,7 @@ if [[ "${CHECK_ONLY}" == "true" ]]; then
   exit 0
 fi
 
-[[ -n "${JF_URL:-}" ]] || die "JF_URL is required, for example: export JF_URL=https://demo.jfrogchina.com"
+[[ -n "${JF_URL:-}" ]] || die "JF_URL is required. Set it from GitHub secret JFROG_URL_DEMO."
 [[ -n "${JF_ACCESS_TOKEN:-}" ]] || die "JF_ACCESS_TOKEN is required"
 
 JF_SERVER_ID="${JF_SERVER_ID:-demo}"

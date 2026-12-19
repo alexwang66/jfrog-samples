@@ -10,7 +10,7 @@ die() { printf '\033[1;31mERROR %s\033[0m\n' "$*" >&2; exit 1; }
 say() { printf '\033[1;36m> %s\033[0m\n' "$*"; }
 
 [[ -d "${APPTRUST_DIR}" ]] || die "apptrust-sample not found at ${APPTRUST_DIR}"
-[[ -n "${JF_URL:-}" ]] || die "JF_URL is required, for example: export JF_URL=https://demo.jfrogchina.com"
+[[ -n "${JF_URL:-}" ]] || die "JF_URL is required. Set it from GitHub secret JFROG_URL_DEMO."
 [[ -n "${JF_ACCESS_TOKEN:-}" ]] || die "JF_ACCESS_TOKEN is required"
 
 export JF_SERVER_ID="${JF_SERVER_ID:-demo}"

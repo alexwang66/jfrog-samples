@@ -23,13 +23,13 @@ The script validates the package, creates the standard Pub archive layout, uploa
 The sample was published to:
 
 ```text
-https://solenglatest.jfrog.io/artifactory/pub-samples-local/jfrog_pub_sample/jfrog_pub_sample-0.1.0.tar.gz
+${{ secrets.JFROG_URL_SOLENG_LATEST }}/artifactory/pub-samples-local/jfrog_pub_sample/jfrog_pub_sample-0.1.0.tar.gz
 ```
 
 The generated Pub metadata is available from:
 
 ```text
-https://solenglatest.jfrog.io/artifactory/api/pub/pub-samples-local/api/packages/jfrog_pub_sample
+${{ secrets.JFROG_URL_SOLENG_LATEST }}/artifactory/api/pub/pub-samples-local/api/packages/jfrog_pub_sample
 ```
 
 ## Publish with Flutter CLI
@@ -37,7 +37,7 @@ https://solenglatest.jfrog.io/artifactory/api/pub/pub-samples-local/api/packages
 For the customer workflow, configure the Artifactory Pub endpoint and publish with Flutter:
 
 ```bash
-export PUB_HOSTED_URL="https://solenglatest.jfrog.io/artifactory/api/pub/pub-samples-local"
+export PUB_HOSTED_URL="${{ secrets.JFROG_URL_SOLENG_LATEST }}/artifactory/api/pub/pub-samples-local"
 dart pub token add "$PUB_HOSTED_URL" --env-var JF_ACCESS_TOKEN
 flutter pub publish
 ```

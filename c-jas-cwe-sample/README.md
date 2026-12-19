@@ -14,6 +14,23 @@ cmake --build build
 
 OpenSSL development headers are required (`libssl-dev` or Homebrew `openssl`).
 
+## Package, publish, and scan
+
+Build the image, push it to an existing Docker local repository, then scan:
+
+```sh
+docker build --build-arg BASE_IMAGE=<base-image> -t c-jas-cwe-sample:1.0.0 .
+jf docker scan c-jas-cwe-sample:1.0.0 --server-id <server-id>
+docker tag c-jas-cwe-sample:1.0.0 <registry>/<docker-repo>/c-jas-cwe-sample:1.0.0
+jf docker push <registry>/<docker-repo>/c-jas-cwe-sample:1.0.0 \
+  --server-id <server-id> \
+  --build-name c-jas-cwe-sample \
+  --build-number 1
+jf rt build-publish c-jas-cwe-sample 1 --server-id <server-id>
+```
+
+The image contains the packaged `jas_cwe_demo` binary and the C sources. The default entrypoint prints usage and does not run the vulnerable fixtures.
+
 ## Scan with JAS
 
 From this directory, run a SAST scan against the configured JFrog Platform:
@@ -52,6 +69,7 @@ Declarations live in `include/jas_cwe/cwe_cases.h`. `src/main.c` passes `argv[1]
 ```
 c-jas-cwe-sample/
 ├── CMakeLists.txt
+├── Dockerfile
 ├── include/jas_cwe/cwe_cases.h
 ├── src/cwe_cases.c
 ├── src/cwe_crypto.c

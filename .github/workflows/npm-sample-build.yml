@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  JF_URL: ${{ vars.JFROG_URL_SOLENG_LATEST || 'https://solenglatest.jfrog.io/' }}
+  JF_URL: ${{ secrets.JFROG_URL_SOLENG_LATEST }}
   JF_SERVER_ID: solenglatest
   NPM_VIRTUAL_REPO: alex-npm-virtual
   BUILD_NAME: npm-sample
@@ -47,6 +47,10 @@ jobs:
       - name: Configure JFrog CLI
         run: |
           set -euo pipefail
+          if [ -z "${JF_URL:-}" ]; then
+            echo "::error::Missing JFROG_URL_SOLENG_LATEST repository secret."
+            exit 1
+          fi
           if [ -z "${JF_ACCESS_TOKEN:-}" ]; then
             echo "::error::Missing SOLENG_LATEST_TOKEN repository secret."
             exit 1

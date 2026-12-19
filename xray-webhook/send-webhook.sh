@@ -60,11 +60,15 @@ fi
 
 # Determine JFrog platform URL based on server ID
 case "$SERVER_ID" in
-  solenglatest) JFROG_URL="https://solenglatest.jfrog.io" ;;
-  soleng)       JFROG_URL="https://soleng.jfrog.io" ;;
-  demo)         JFROG_URL="https://demo.jfrogchina.com" ;;
-  *)            JFROG_URL="https://${SERVER_ID}.jfrog.io" ;;
+  solenglatest) JFROG_URL="${JFROG_URL_SOLENG_LATEST:-${JF_URL:-}}" ;;
+  soleng)       JFROG_URL="${JFROG_URL_SOLENG:-${JF_URL:-}}" ;;
+  demo)         JFROG_URL="${JFROG_URL_DEMO:-${JF_URL:-}}" ;;
+  *)            JFROG_URL="${JF_URL:-}" ;;
 esac
+if [[ -z "${JFROG_URL}" ]]; then
+  echo "Set JFROG_URL_SOLENG_LATEST, JFROG_URL_SOLENG, or JFROG_URL_DEMO from the matching GitHub secret." >&2
+  exit 1
+fi
 
 # Artifact path
 ARTIFACT_PATH="${REPO}/${SKILL_NAME}/${VERSION}/${SKILL_NAME}-${VERSION}.zip"

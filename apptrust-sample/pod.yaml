@@ -9,7 +9,7 @@ spec:
     - name: jfrog-docker-config
   containers:
     - name: app
-      image: demo.jfrogchina.com/docker-local/alex-apptrust:latest
+      image: JFROG_REGISTRY_DEMO/docker-local/alex-apptrust:latest
       imagePullPolicy: Always
       env:
         - name: APP_STAGE

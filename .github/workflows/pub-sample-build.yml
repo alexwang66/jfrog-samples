@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  JF_URL: ${{ vars.JFROG_URL_SOLENG_LATEST || 'https://solenglatest.jfrog.io/' }}
+  JF_URL: ${{ secrets.JFROG_URL_SOLENG_LATEST }}
   JF_SERVER_ID: solenglatest
   JFROG_PUB_REPO: pub-samples-local
   BUILD_NAME: jfrog-pub-sample
@@ -53,6 +53,10 @@ jobs:
       - name: Configure JFrog CLI
         run: |
           set -euo pipefail
+          if [ -z "${JF_URL:-}" ]; then
+            echo "::error::Missing JFROG_URL_SOLENG_LATEST repository secret."
+            exit 1
+          fi
           if [ -z "${JF_ACCESS_TOKEN:-}" ]; then
             echo "::error::Missing SOLENG_LATEST_TOKEN repository secret."
             exit 1
@@ -64,6 +68,12 @@ jobs:
             --overwrite=true
           jf c use "$JF_SERVER_ID"
           jf rt ping --server-id "$JF_SERVER_ID"
+
+      - name: Point Pub publish_to at the secret URL
+        run: |
+          set -euo pipefail
+          JF_URL="${JF_URL%/}"
+          sed -i -E "s|^publish_to: .*|publish_to: ${JF_URL}/artifactory/api/pub/${JFROG_PUB_REPO}|" pub-samples/pubspec.yaml
 
       - name: Test Pub package
         working-directory: ./pub-samples

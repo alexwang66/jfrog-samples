@@ -54,7 +54,7 @@ python3 xray_vuln_report_export.py \
 
 | Argument          | Description                                                                |
 | ----------------- | -------------------------------------------------------------------------- |
-| `--url`           | Base URL of JFrog instance (e.g., `https://demo.jfrogchina.com`)           |
+| `--url`           | Base URL of JFrog instance from GitHub secret `JFROG_URL_DEMO`           |
 | `--token`         | Access token for authentication                                            |
 | `--source-repo`   | Base name of source repository (e.g., `fan-maven-remote`)                  |
 | `--target-repo`   | Target local repository to copy files into                                 |

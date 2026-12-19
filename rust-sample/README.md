@@ -8,7 +8,7 @@ JFrog Artifactory **Cargo** repository, then verify it with the JFrog CLI.
 1. Rust toolchain (`cargo` 1.68+ for the sparse index; sample built with 1.96)
 2. JFrog CLI (`jf`) installed and a server configured (`jf config show`)
 3. A Cargo repository on Artifactory (this sample uses `alex-cargo-local` on
-   the `demo` server — `https://demo.jfrogchina.com`)
+   the `demo` server — `${{ secrets.JFROG_URL_DEMO }}`)
 
 ## Project structure
 

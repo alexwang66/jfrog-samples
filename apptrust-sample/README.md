@@ -104,7 +104,7 @@ export TEST_VERSION=2.0.1
 `DOCKER_PLATFORM` only when the demonstration requires a different target.
 
 The Dockerfile uses the nginx image cached in
-`solenglatest.jfrog.io/alex-docker/nginx:latest`. It does not install Node.
+the nginx image from GitHub secret `JFROG_URL_SOLENG_LATEST` (`alex-docker/nginx:latest`). It does not install Node.
 
 All overridable variables live in `scripts/config.sh`.
 
@@ -254,7 +254,7 @@ Required repo-level config:
 
 - Script: `scripts/01-build.sh`
 - Result: Success
-- Docker image: `solenglatest.jfrog.io/alex-docker-dev-local/apptrust-hello-service:1.0.5`
+- Docker image: `${{ secrets.JFROG_URL_SOLENG_LATEST }}` host + `/alex-docker-dev-local/apptrust-hello-service:1.0.5`
 - Manifest digest: `sha256:64d629bb739db1315e6d337d246c2d55455a3b00830c92c3bad4efda7b80f78f`
 - Build Info: `hello-service-build/1.0.5`
 

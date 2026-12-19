@@ -34,7 +34,7 @@ The workflow file at `.github/workflows/xray-webhook-scan.yml` automates the ent
 
 | Secret | Purpose |
 |--------|---------|
-| `JF_URL` | JFrog Platform URL (e.g., `https://solenglatest.jfrog.io`) |
+| `JF_URL` | JFrog Platform URL from GitHub secret `JFROG_URL_SOLENG_LATEST` |
 | `JF_ACCESS_TOKEN` | JFrog access token with publish permission |
 | `WEBHOOK_URL` | Webhook.site URL (defaults to `https://webhook.site/2e812807-...`) |
 
@@ -101,7 +101,7 @@ AUTO_DELETE_ON_FAILURE: "true"
 ### Run the complete workflow
 
 ```bash
-cd /Users/qingwang/Documents/workspace/code/jfrog-sample
+cd /path/to/jfrog-sample
 bash xray-webhook/run-xray-scan.sh skills-sample/env-demo-malicious 1.2.0
 ```
 
@@ -158,7 +158,7 @@ Parses the scan log, builds a JSON payload with scan results, and sends a POST r
   "artifact_path": "alex-skills-local/env-demo-malicious/1.2.0/env-demo-malicious-1.2.0.zip",
   "artifact_sha256": "10a7e83d33bb39541210b631bcc661ff748367b814a81ab4df28837c2671987f",
   "server_id": "solenglatest",
-  "jfrog_url": "https://solenglatest.jfrog.io",
+  "jfrog_url": "${{ secrets.JFROG_URL_SOLENG_LATEST }}",
   "timestamp": "2026-09-20T06:30:12Z",
   "scan_log": "scan-output-v1.2.0.log"
 }
@@ -243,9 +243,9 @@ bash xray-webhook/query-scan-status.sh solenglatest alex-skills-local env-demo-m
 
 | Server ID | Platform URL | Repository |
 |-----------|-------------|------------|
-| `solenglatest` | https://solenglatest.jfrog.io | `alex-skills-local` |
-| `soleng` | https://soleng.jfrog.io | `alex-skills-local` |
-| `demo` | https://demo.jfrogchina.com | `alex-skills-local` |
+| `solenglatest` | `${{ secrets.JFROG_URL_SOLENG_LATEST }}` | `alex-skills-local` |
+| `soleng` | `${{ secrets.JFROG_URL_SOLENG }}` | `alex-skills-local` |
+| `demo` | `${{ secrets.JFROG_URL_DEMO }}` | `alex-skills-local` |
 
 ## Important Notes
 

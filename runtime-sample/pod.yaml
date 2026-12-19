@@ -9,7 +9,7 @@ spec:
     - name: jfrog-docker-config
   containers:
     - name: app
-      image: demo.jfrogchina.com/docker-local/runtime-sample-maven:1.0.3-amd64
+      image: JFROG_REGISTRY_DEMO/docker-local/runtime-sample-maven:1.0.3-amd64
       imagePullPolicy: Always
       ports:
         - name: http

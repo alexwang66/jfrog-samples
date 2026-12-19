@@ -1,4 +1,4 @@
-ARG NGINX_IMAGE=solenglatest.jfrog.io/alex-docker/nginx:latest
+ARG NGINX_IMAGE
 FROM ${NGINX_IMAGE}
 USER root
 COPY nginx.conf /etc/nginx/conf.d/default.conf

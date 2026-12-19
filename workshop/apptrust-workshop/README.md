@@ -30,7 +30,7 @@ Code -> Codespaces -> Create codespace on main
 在 Codespace 终端里设置 JFrog Platform URL 和 Access Token：
 
 ```bash
-export JF_URL=https://demo.jfrogchina.com
+export JF_URL=${{ secrets.JFROG_URL_DEMO }}
 export JF_ACCESS_TOKEN=<your-access-token>
 ```
 
@@ -121,7 +121,7 @@ Release 会把版本标记为已发布，用于审计、追踪和后续治理。
 没有导出 JFrog 连接信息。重新执行：
 
 ```bash
-export JF_URL=https://demo.jfrogchina.com
+export JF_URL=${{ secrets.JFROG_URL_DEMO }}
 export JF_ACCESS_TOKEN=<your-access-token>
 ```
 

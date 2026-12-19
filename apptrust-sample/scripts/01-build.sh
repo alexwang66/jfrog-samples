@@ -72,8 +72,17 @@ if [[ -z "${DOCKER_PLATFORM:-}" ]]; then
 fi
 
 say "Building Docker image ${IMAGE_REF} for ${DOCKER_PLATFORM}"
+NGINX_REGISTRY_HOST="${JF_URL:-${JFROG_URL_SOLENG_LATEST:-}}"
+NGINX_REGISTRY_HOST="${NGINX_REGISTRY_HOST#https://}"
+NGINX_REGISTRY_HOST="${NGINX_REGISTRY_HOST#http://}"
+NGINX_REGISTRY_HOST="${NGINX_REGISTRY_HOST%/}"
+if [[ -z "${NGINX_REGISTRY_HOST}" ]]; then
+  die "Set JF_URL or JFROG_URL_SOLENG_LATEST from GitHub secret JFROG_URL_SOLENG_LATEST before building"
+fi
+
 docker build \
   --platform "${DOCKER_PLATFORM}" \
+  --build-arg "NGINX_IMAGE=${NGINX_REGISTRY_HOST}/alex-docker/nginx:latest" \
   --label "org.opencontainers.image.title=${IMAGE_NAME}" \
   --label "org.opencontainers.image.version=${APP_VERSION}" \
   --label "org.opencontainers.image.source=https://github.com/jfrog/apptrust-sample" \

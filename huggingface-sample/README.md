@@ -50,7 +50,7 @@ python download_model.py
 
 ```
 huggingface_hub.errors.HfHubHTTPError: 403 Forbidden: None.
-Cannot access content at: https://soleng.jfrog.io/artifactory/api/huggingfaceml/alex-huggingface-remote/api/models/glockr1/ballr7/revision/main.
+Cannot access content at: ${{ secrets.JFROG_URL_SOLENG }}/artifactory/api/huggingfaceml/alex-huggingface-remote/api/models/glockr1/ballr7/revision/main.
 Make sure your token has the correct permissions.
 Forbidden: artifact is blocked
 ```

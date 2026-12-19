@@ -3,7 +3,7 @@ curl -H "Authorization: Bearer $ARTIFACTORY_TOKEN"  -X POST "https://$DEMO_ARTIF
   -d @export.json
 
   python3 delete_xray_reports.py \                        
-  --url https://demo.jfrogchina.com \
+  --url ${{ secrets.JFROG_URL_DEMO }} \
   --token $ARTIFACTORY_TOKEN \
   --start-id 100 \
   --end-id 200

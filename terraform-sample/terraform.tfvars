@@ -1,2 +1,3 @@
-platform_url    = "https://demo.jfrogchina.com"
-artifactory_url = "https://demo.jfrogchina.com/artifactory" # 如果同一个域名就写成一样
+# Set these from GitHub secret JFROG_URL_DEMO, or export TF_VAR_platform_url / TF_VAR_artifactory_url.
+platform_url    = ""
+artifactory_url = ""

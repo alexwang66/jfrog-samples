@@ -37,13 +37,25 @@ jobs:
       contents: read
 
     env:
-      JFROG_URL: ${{ vars.JFROG_URL }}
-      IMAGE_REGISTRY: ${{ vars.RUNTIME_JFROG_DOCKER_REGISTRY || 'demo.jfrogchina.com' }}
+      JFROG_URL: ${{ secrets.JFROG_URL_DEMO || vars.JFROG_URL }}
+      IMAGE_REGISTRY: ${{ secrets.JFROG_REGISTRY_DEMO }}
       IMAGE_TAG: ${{ github.run_number }}-${{ github.sha }}
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v5
+
+      - name: Validate JFrog URL secrets
+        run: |
+          set -euo pipefail
+          if [ -z "${JFROG_URL:-}" ]; then
+            echo "::error::Missing JFROG_URL_DEMO repository secret."
+            exit 1
+          fi
+          if [ -z "${IMAGE_REGISTRY:-}" ]; then
+            echo "::error::Missing JFROG_REGISTRY_DEMO repository secret."
+            exit 1
+          fi
 
       - name: Setup Java JDK
         uses: actions/setup-java@v5
@@ -58,7 +70,7 @@ jobs:
       - name: Setup JFrog CLI
         uses: jfrog/setup-jfrog-cli@v4
         env:
-          JF_URL: ${{ vars.JFROG_URL }}
+          JF_URL: ${{ secrets.JFROG_URL_DEMO || vars.JFROG_URL }}
           JF_ACCESS_TOKEN: ${{ secrets.RUNTIME_ARTIFACTORY_ACCESS_TOKEN }}
         with:
           version: 2.125.0
@@ -166,7 +178,7 @@ jobs:
         run: |
           IMAGE="$IMAGE_REGISTRY/$DOCKER_REPO/$IMAGE_NAME:$IMAGE_TAG"
           kubectl delete pod "$K8S_POD_NAME" --namespace "$K8S_NAMESPACE" --ignore-not-found=true
-          sed "s#demo.jfrogchina.com/docker-local/runtime-sample-maven:1.0.3-amd64#$IMAGE#g" runtime-sample/pod.yaml \
+          sed "s#JFROG_REGISTRY_DEMO/docker-local/runtime-sample-maven:1.0.3-amd64#$IMAGE#g" runtime-sample/pod.yaml \
             | kubectl apply --namespace "$K8S_NAMESPACE" -f -
           kubectl wait --for=condition=Ready "pod/$K8S_POD_NAME" --namespace "$K8S_NAMESPACE" --timeout=180s
           kubectl get pod "$K8S_POD_NAME" --namespace "$K8S_NAMESPACE" -o wide
@@ -176,9 +188,9 @@ jobs:
         run: |
           IMAGE="$IMAGE_REGISTRY/$DOCKER_REPO/$IMAGE_NAME:$IMAGE_TAG"
           JAVA_PACKAGE_PATH="$MAVEN_DEPLOY_REPO/$MAVEN_GROUP_PATH/$MAVEN_ARTIFACT_ID/$MAVEN_VERSION/$MAVEN_ARTIFACT_ID-$MAVEN_VERSION.war"
-          JAVA_PACKAGE_URL="${{ vars.JFROG_URL }}/ui/repos/tree/General/$JAVA_PACKAGE_PATH"
+          JAVA_PACKAGE_URL="${JFROG_URL}/ui/repos/tree/General/$JAVA_PACKAGE_PATH"
           DOCKER_IMAGE_URL="https://$IMAGE_REGISTRY/ui/repos/tree/General/$DOCKER_REPO/$IMAGE_NAME/$IMAGE_TAG"
-          BUILD_INFO_URL="${{ vars.JFROG_URL }}/ui/builds/$BUILD_NAME/${{ github.run_id }}"
+          BUILD_INFO_URL="${JFROG_URL}/ui/builds/$BUILD_NAME/${{ github.run_id }}"
           DOCKER_BUILD_INFO_URL="https://$IMAGE_REGISTRY/ui/builds/$DOCKER_BUILD_NAME/${{ github.run_id }}"
           echo "### Runtime Maven Sample" >> "$GITHUB_STEP_SUMMARY"
           echo "- Java Package: [$MAVEN_ARTIFACT_ID-$MAVEN_VERSION.war]($JAVA_PACKAGE_URL)" >> "$GITHUB_STEP_SUMMARY"
