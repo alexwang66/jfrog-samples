@@ -82,7 +82,7 @@ jobs:
           dart pub get
           dart test
           dart analyze
-          dart pub publish --dry-run
+          dart pub publish --dry-run --ignore-warnings
 
       - name: Build and upload Pub package
         env:

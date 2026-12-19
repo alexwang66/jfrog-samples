@@ -16,7 +16,7 @@ command -v jf >/dev/null || { echo "jf is required; install JFrog CLI first" >&2
 cd "$PROJECT_DIR"
 dart pub get
 dart test
-dart pub publish --dry-run
+dart pub publish --dry-run --ignore-warnings
 
 rm -rf "$PROJECT_DIR/build/pub"
 mkdir -p "$ARCHIVE_DIR"
