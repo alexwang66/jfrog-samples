@@ -71,7 +71,7 @@ jobs:
           JFROG_URL: ${{ env.JFROG_URL }}
           JF_ACCESS_TOKEN: ${{ env.JF_ACCESS_TOKEN }}
         with:
-          version: 2.122.0
+          version: 2.125.0
 
       - name: Ping AppTrust
         run: jf apptrust ping
@@ -439,6 +439,6 @@ jobs:
           JFROG_URL: ${{ env.JFROG_URL }}
           JF_ACCESS_TOKEN: ${{ env.JF_ACCESS_TOKEN }}
         with:
-          version: 2.122.0
+          version: 2.125.0
       - name: Mark version RELEASED
         run: jf apptrust version-release "$APP_KEY" "$APP_VERSION" --sync
