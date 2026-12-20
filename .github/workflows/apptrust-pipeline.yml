@@ -16,10 +16,10 @@ on:
       - "npm-sample/**"
 
 env:
-  JF_URL: ${{ secrets.JFROG_URL_DEMO || vars.JFROG_URL }}
-  JFROG_URL: ${{ secrets.JFROG_URL_DEMO || vars.JFROG_URL }}
+  JF_URL: ${{ vars.JFROG_URL || secrets.JFROG_URL_DEMO }}
+  JFROG_URL: ${{ vars.JFROG_URL || secrets.JFROG_URL_DEMO }}
   JF_ACCESS_TOKEN: ${{ secrets.RUNTIME_ARTIFACTORY_ACCESS_TOKEN }}
-  JFROG_URL_SOLENG_LATEST: ${{ secrets.JFROG_URL_SOLENG_LATEST || vars.JFROG_URL_SOLENG_LATEST }}
+  JFROG_URL_SOLENG_LATEST: ${{ vars.JFROG_URL_SOLENG_LATEST || secrets.JFROG_URL_SOLENG_LATEST }}
   SOLENG_LATEST_TOKEN: ${{ secrets.SOLENG_LATEST_TOKEN }}
   JF_PROJECT: ${{ vars.APPTRUST_PROJECT || 'alex' }}
   APP_KEY: alex-maven-sample
@@ -48,7 +48,7 @@ jobs:
       - name: Validate JFrog configuration
         run: |
           if [ -z "$JF_URL" ]; then
-            echo "JF_URL is not configured. Set repository secret JFROG_URL_DEMO or variable JFROG_URL."
+            echo "JF_URL is not configured. Set repository variable JFROG_URL or secret JFROG_URL_DEMO."
             exit 1
           fi
           if [ -z "$JF_ACCESS_TOKEN" ]; then
@@ -56,7 +56,7 @@ jobs:
             exit 1
           fi
           if [ -z "$JFROG_URL_SOLENG_LATEST" ]; then
-            echo "JFROG_URL_SOLENG_LATEST is not configured. Set repository secret or variable JFROG_URL_SOLENG_LATEST."
+            echo "JFROG_URL_SOLENG_LATEST is not configured. Set repository variable or secret JFROG_URL_SOLENG_LATEST."
             exit 1
           fi
           if [ -z "$SOLENG_LATEST_TOKEN" ]; then
@@ -430,7 +430,7 @@ jobs:
       - name: Validate JFrog configuration
         run: |
           if [ -z "$JF_URL" ]; then
-            echo "JF_URL is not configured. Set repository secret JFROG_URL_DEMO or variable JFROG_URL."
+            echo "JF_URL is not configured. Set repository variable JFROG_URL or secret JFROG_URL_DEMO."
             exit 1
           fi
           if [ -z "$JF_ACCESS_TOKEN" ]; then

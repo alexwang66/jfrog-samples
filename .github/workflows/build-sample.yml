@@ -37,8 +37,8 @@ jobs:
       contents: read
 
     env:
-      JFROG_URL: ${{ secrets.JFROG_URL_DEMO || vars.JFROG_URL }}
-      IMAGE_REGISTRY: ${{ secrets.JFROG_REGISTRY_DEMO }}
+      JFROG_URL: ${{ vars.JFROG_URL || secrets.JFROG_URL_DEMO }}
+      IMAGE_REGISTRY: ""
       IMAGE_TAG: ${{ github.run_number }}-${{ github.sha }}
 
     steps:
@@ -49,7 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${JFROG_URL:-}" ]; then
-            echo "::error::Missing JFROG_URL_DEMO repository secret."
+            echo "::error::Missing JFROG_URL repository variable or JFROG_URL_DEMO secret."
             exit 1
           fi
           if [ -z "${IMAGE_REGISTRY:-}" ]; then
@@ -76,7 +76,7 @@ jobs:
       - name: Setup JFrog CLI
         uses: jfrog/setup-jfrog-cli@v4
         env:
-          JF_URL: ${{ secrets.JFROG_URL_DEMO || vars.JFROG_URL }}
+          JF_URL: ${{ vars.JFROG_URL || secrets.JFROG_URL_DEMO }}
           JF_ACCESS_TOKEN: ${{ secrets.RUNTIME_ARTIFACTORY_ACCESS_TOKEN }}
         with:
           version: 2.125.0
