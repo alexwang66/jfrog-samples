@@ -212,6 +212,11 @@ jobs:
           chmod 600 .keys/evidence.key
           echo "EVIDENCE_KEY_ALIAS=$EVIDENCE_KEY_ALIAS" >> "$GITHUB_ENV"
 
+      - name: Wait for evidence signing key propagation
+        run: |
+          echo "Waiting for Evidence to index signing key $EVIDENCE_KEY_ALIAS."
+          sleep 240
+
       - name: Wait for AppTrust evidence target
         run: |
           EVIDENCE_TARGET="alex-application-versions/$APP_KEY/$APP_VERSION/release-bundle.json.evd"
@@ -263,16 +268,16 @@ jobs:
               reportUri: $reportUri,
               scanOutput: $scanOutput
             }' > /tmp/security-scan.json
-          for attempt in 1 2 3; do
+          for attempt in $(seq 1 12); do
             jf evd create \
               --server-id setup-jfrog-cli-server \
               --application-key "$APP_KEY" --application-version "$APP_VERSION" \
               --predicate /tmp/security-scan.json \
               --predicate-type "https://jfrog.com/evidence/security-scan/v1" \
               --key .keys/evidence.key --key-alias "$EVIDENCE_KEY_ALIAS" && break
-            if [ "$attempt" = "3" ]; then exit 1; fi
-            echo "Evidence upload failed; retrying in 15 seconds ($attempt/3)."
-            sleep 15
+            if [ "$attempt" = "12" ]; then exit 1; fi
+            echo "Evidence upload failed; retrying in 20 seconds ($attempt/12)."
+            sleep 20
           done
 
       - name: Attach SLSA provenance evidence
@@ -322,16 +327,16 @@ jobs:
                 }
               }
             }' > /tmp/slsa.json
-          for attempt in 1 2 3; do
+          for attempt in $(seq 1 12); do
             jf evd create \
               --server-id setup-jfrog-cli-server \
               --application-key "$APP_KEY" --application-version "$APP_VERSION" \
               --predicate /tmp/slsa.json \
               --predicate-type "https://slsa.dev/provenance/v1" \
               --key .keys/evidence.key --key-alias "$EVIDENCE_KEY_ALIAS" && break
-            if [ "$attempt" = "3" ]; then exit 1; fi
-            echo "Evidence upload failed; retrying in 15 seconds ($attempt/3)."
-            sleep 15
+            if [ "$attempt" = "12" ]; then exit 1; fi
+            echo "Evidence upload failed; retrying in 20 seconds ($attempt/12)."
+            sleep 20
           done
 
       - name: Attach unit-test evidence
@@ -400,7 +405,7 @@ jobs:
               json.dump(predicate, output, indent=2)
               output.write("\n")
           PY
-          for attempt in 1 2 3; do
+          for attempt in $(seq 1 12); do
             jf evd create \
               --server-id setup-jfrog-cli-server \
               --application-key "$APP_KEY" --application-version "$APP_VERSION" \
@@ -408,9 +413,9 @@ jobs:
               --predicate-type "http://junit.org/test-results" \
               --provider-id "junit" \
               --key .keys/evidence.key --key-alias "$EVIDENCE_KEY_ALIAS" && break
-            if [ "$attempt" = "3" ]; then exit 1; fi
-            echo "Evidence upload failed; retrying in 15 seconds ($attempt/3)."
-            sleep 15
+            if [ "$attempt" = "12" ]; then exit 1; fi
+            echo "Evidence upload failed; retrying in 20 seconds ($attempt/12)."
+            sleep 20
           done
 
   release-to-prod:
