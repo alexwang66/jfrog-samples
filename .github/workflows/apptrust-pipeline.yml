@@ -19,6 +19,8 @@ env:
   JF_URL: ${{ secrets.JFROG_URL_DEMO || vars.JFROG_URL }}
   JFROG_URL: ${{ secrets.JFROG_URL_DEMO || vars.JFROG_URL }}
   JF_ACCESS_TOKEN: ${{ secrets.RUNTIME_ARTIFACTORY_ACCESS_TOKEN }}
+  JFROG_URL_SOLENG_LATEST: ${{ secrets.JFROG_URL_SOLENG_LATEST || vars.JFROG_URL_SOLENG_LATEST }}
+  SOLENG_LATEST_TOKEN: ${{ secrets.SOLENG_LATEST_TOKEN }}
   JF_PROJECT: ${{ vars.APPTRUST_PROJECT || 'alex' }}
   APP_KEY: alex-maven-sample
   APP_VERSION: ${{ github.event.inputs.app_version || format('1.0.{0}', github.run_number) }}
@@ -31,7 +33,7 @@ env:
 
 jobs:
   build-and-release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     permissions:
       id-token: write
       contents: read
@@ -51,6 +53,14 @@ jobs:
           fi
           if [ -z "$JF_ACCESS_TOKEN" ]; then
             echo "JF_ACCESS_TOKEN is not configured. Set repository secret RUNTIME_ARTIFACTORY_ACCESS_TOKEN."
+            exit 1
+          fi
+          if [ -z "$JFROG_URL_SOLENG_LATEST" ]; then
+            echo "JFROG_URL_SOLENG_LATEST is not configured. Set repository secret or variable JFROG_URL_SOLENG_LATEST."
+            exit 1
+          fi
+          if [ -z "$SOLENG_LATEST_TOKEN" ]; then
+            echo "SOLENG_LATEST_TOKEN is not configured. Set repository secret SOLENG_LATEST_TOKEN."
             exit 1
           fi
 
@@ -96,7 +106,21 @@ jobs:
           REGISTRY_HOST=$(echo "$JF_URL" | sed -E 's#https?://##; s#/##')
           IMAGE_REF="$REGISTRY_HOST/$DOCKER_REPO_DEV/$IMAGE_NAME:$APP_VERSION"
           SUBJECT_NAME="oci://$REGISTRY_HOST/$DOCKER_REPO_DEV/$IMAGE_NAME"
-          DOCKER_BUILDKIT=0 docker build -f apptrust-sample/Dockerfile -t "$IMAGE_REF" .
+          NGINX_HOST=$(echo "$JFROG_URL_SOLENG_LATEST" | sed -E 's#https?://##; s#/##')
+          NGINX_IMAGE="$NGINX_HOST/alex-docker/nginx:latest"
+          printf '%s' "$SOLENG_LATEST_TOKEN" | jf c add nginx-base \
+            --url="$JFROG_URL_SOLENG_LATEST" \
+            --access-token-stdin \
+            --interactive=false \
+            --overwrite
+          jf docker login "$NGINX_HOST" --server-id nginx-base
+          jf docker login "$REGISTRY_HOST"
+          DOCKER_BUILDKIT=0 docker build \
+            --platform linux/arm64 \
+            --build-arg "NGINX_IMAGE=${NGINX_IMAGE}" \
+            -f apptrust-sample/Dockerfile \
+            -t "$IMAGE_REF" \
+            apptrust-sample
           set +e
           jf docker push "$IMAGE_REF" \
             --project "$JF_PROJECT" \
