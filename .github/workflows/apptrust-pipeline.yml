@@ -114,7 +114,8 @@ jobs:
             --interactive=false \
             --overwrite
           jf docker login "$NGINX_HOST" --server-id nginx-base
-          jf docker login "$REGISTRY_HOST"
+          jf c use setup-jfrog-cli-server
+          jf docker login "$REGISTRY_HOST" --server-id setup-jfrog-cli-server
           DOCKER_BUILDKIT=0 docker build \
             --platform linux/arm64 \
             --build-arg "NGINX_IMAGE=${NGINX_IMAGE}" \
@@ -123,6 +124,7 @@ jobs:
             apptrust-sample
           set +e
           jf docker push "$IMAGE_REF" \
+            --server-id setup-jfrog-cli-server \
             --project "$JF_PROJECT" \
             --build-name "$BUILD_NAME" \
             --build-number "$APP_VERSION" 2>&1 | tee /tmp/docker-push.log
@@ -202,6 +204,7 @@ jobs:
           mkdir -p .keys
           EVIDENCE_KEY_ALIAS="$KEY_ALIAS-${{ github.run_id }}"
           jf evd generate-key-pair \
+            --server-id setup-jfrog-cli-server \
             --key-file-path .keys \
             --key-file-name evidence \
             --key-alias "$EVIDENCE_KEY_ALIAS" \
@@ -262,6 +265,7 @@ jobs:
             }' > /tmp/security-scan.json
           for attempt in 1 2 3; do
             jf evd create \
+              --server-id setup-jfrog-cli-server \
               --application-key "$APP_KEY" --application-version "$APP_VERSION" \
               --predicate /tmp/security-scan.json \
               --predicate-type "https://jfrog.com/evidence/security-scan/v1" \
@@ -320,6 +324,7 @@ jobs:
             }' > /tmp/slsa.json
           for attempt in 1 2 3; do
             jf evd create \
+              --server-id setup-jfrog-cli-server \
               --application-key "$APP_KEY" --application-version "$APP_VERSION" \
               --predicate /tmp/slsa.json \
               --predicate-type "https://slsa.dev/provenance/v1" \
@@ -397,6 +402,7 @@ jobs:
           PY
           for attempt in 1 2 3; do
             jf evd create \
+              --server-id setup-jfrog-cli-server \
               --application-key "$APP_KEY" --application-version "$APP_VERSION" \
               --predicate /tmp/junit-results.json \
               --predicate-type "http://junit.org/test-results" \
